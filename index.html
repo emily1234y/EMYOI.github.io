@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="HIP DRAFT" content="width=device-width, initial-scale=1" />
+  <title>Tienda de Ropa | Demo con Sistema de Maquetación</title>
+  <meta name="description" content="Plantilla responsive para tienda de ropa con sistema de maquetación (grid 12 columnas) en CSS puro." />
+  <style>
+/* =====================
+   Paleta: negro + vino tinto (oscura, elegante y legible)
+   ===================== */
+:root {
+  --bg: #0b0b0b;           /* negro suave, no apaga las imágenes */
+  --card: #1a0008;         /* vino tinto oscuro para secciones o tarjetas */
+  --muted: #d9b3b3;        /* vino claro, solo para texto secundario */
+  --text: #ffffff;          /* blanco puro para mantener claridad del texto */
+  --brand: #800020;        /* vino tinto clásico para botones o detalles */
+  --brand-2: #4d0013;      /* vino tinto profundo (hover o borde) */
+  --border: #33000c;       /* borde tenue */
+  --radius: 14px;
+  --shadow: 0 8px 25px rgba(128, 0, 32, 0.3); /* sombra sutil vino tinto */
+}
+
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#060716 0%,var(--bg) 40%, #0b0e17 100%);
+      color:var(--text);
+      line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block;border-radius:calc(var(--radius) - 6px)}
+    button{font:inherit}
+
+    /* =====================
+       Sistema de maquetación (grid 12 columnas)
+       ===================== */
+    .container{width:min(1200px,92%);margin-inline:auto}
+    .row{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem}
+    [class*="col-"]{grid-column:span 12}
+
+    @media(min-width:768px){
+      .md-col-1{grid-column:span 1}.md-col-2{grid-column:span 2}.md-col-3{grid-column:span 3}
+      .md-col-4{grid-column:span 4}.md-col-5{grid-column:span 5}.md-col-6{grid-column:span 6}
+      .md-col-7{grid-column:span 7}.md-col-8{grid-column:span 8}.md-col-9{grid-column:span 9}
+      .md-col-10{grid-column:span 10}.md-col-11{grid-column:span 11}.md-col-12{grid-column:span 12}
+    }
+    @media(min-width:1024px){
+      .lg-col-1{grid-column:span 1}.lg-col-2{grid-column:span 2}.lg-col-3{grid-column:span 3}
+      .lg-col-4{grid-column:span 4}.lg-col-5{grid-column:span 5}.lg-col-6{grid-column:span 6}
+      .lg-col-7{grid-column:span 7}.lg-col-8{grid-column:span 8}.lg-col-9{grid-column:span 9}
+      .lg-col-10{grid-column:span 10}.lg-col-11{grid-column:span 11}.lg-col-12{grid-column:span 12}
+    }
+
+    /* =====================
+       Componentes
+       ===================== */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card-pad{padding:1rem}
+    .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem .9rem;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .05s ease,opacity .15s ease}
+    .btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+    .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-weight:700}
+    .btn-outline{background:transparent;border-color:var(--border);color:var(--text)}
+    .badge{display:inline-block;padding:.25rem .6rem;font-size:.75rem;background:#14162b;color:var(--muted);border:1px solid var(--border);border-radius:999px}
+
+    .title-xl{font-size:clamp(1.6rem,2vw + 1rem,2.4rem);margin:0}
+    .title-lg{font-size:1.15rem;margin:0}
+    .muted{color:var(--muted);font-size:.95rem}
+
+    /* =====================
+       Header / Nav
+       ===================== */
+    header.sticky{position:sticky;top:0;z-index:60;backdrop-filter:blur(8px);background:rgba(10,10,18,.6);border-bottom:1px solid var(--border)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0}
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:800}
+    .brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 8px 26px rgba(58,46,160,.25)}
+    .nav-links{display:none;align-items:center;gap:.8rem}
+    .nav-actions{display:flex;align-items:center;gap:.6rem}
+    .hamburger{display:inline-flex;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--card);cursor:pointer}
+    @media(min-width:900px){.nav-links{display:flex}.hamburger{display:none}}
+
+    .mobile-menu{display:none;position:fixed;inset:0;background:rgba(6,6,12,.75);backdrop-filter:blur(6px);padding:1rem}
+    .mobile-sheet{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;width:min(520px,92%);margin:0 auto;margin-top:6rem}
+
+    /* =====================
+       Hero
+       ===================== */
+    .hero{position:relative;overflow:hidden;border-radius:calc(var(--radius) + 8px);border:1px solid var(--border);background:radial-gradient(80% 80% at 10% 10%, #342b6d 0%, #141021 60%, #0d0a1a 100%)}
+    .hero-inner{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;padding:clamp(1rem,2vw + 1rem,2rem)}
+    .hero img{aspect-ratio:4/3;object-fit:cover}
+    .hero .kicker{display:inline-flex;gap:.5rem;align-items:center}
+
+    /* =====================
+       Sidebar filtros
+       ===================== */
+    .filters .group{display:grid;gap:.5rem}
+    .filters label{font-size:.95rem;color:var(--muted)}
+    .filters select,.filters input[type="range"],.filters input[type="search"]{width:100%;background:#0d1220;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:.6rem .75rem}
+
+    /* =====================
+       Productos
+       ===================== */
+    .products{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+    @media(min-width:640px){.products{grid-template-columns:repeat(3,1fr)}}
+    @media(min-width:1024px){.products{grid-template-columns:repeat(4,1fr)}}
+    .product{overflow:hidden;transition:transform .2s ease}
+    .product:hover{transform:translateY(-4px)}
+    .product .price{display:flex;align-items:baseline;gap:.5rem}
+    .product .price s{color:var(--muted);font-size:.92rem}
+
+    /* =====================
+       Newsletter / Footer
+       ===================== */
+    .section{padding:2rem 0}
+    .newsletter{display:grid;gap:1rem}
+    .newsletter input[type="email"]{width:100%;background:#0d1220;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.75rem 1rem}
+
+    footer{border-top:1px solid var(--border);margin-top:2rem}
+    .footer-grid{display:grid;grid-template-columns:1fr;gap:1rem;padding:1.2rem 0}
+    @media(min-width:768px){.footer-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+    .small{font-size:.9rem}
+
+    /* Toast */
+    .toast{position:fixed;right:1rem;bottom:1rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.8rem 1rem;display:none;box-shadow:var(--shadow)}
+    
+    /* Small helpers for selects inside products */
+    .product select, .product input[type="number"] {
+      background: #0d1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: .5rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="sticky">
+  <div class="container nav" role="navigation" aria-label="Principal">
+    <a class="brand" href="#" aria-label="Ir al inicio">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span style="margin-left:.4rem">HIP DRAFT</span>
+    </a>
+    
+    <!-- 🔘 BOTÓN DE MÓDULOS -->
+<div class="menu-modulos">
+  <button class="btn-modulos" onclick="toggleModulos()">Módulos ▾</button>
+  <div class="submenu-modulos" id="submenuModulos">
+    <a href="#">Módulo 1: Usuarios</a>
+    <a href="#">Módulo 2: Empleados</a>
+    <a href="#">Módulo 3: Inventario y Productos</a>
+    <a href="#">Módulo 4: Ventas y Pedidos</a>
+    <a href="#">Módulo 5: Proveedor de Materia Prima</a>
+  </div>
+</div>
+
+<style>
+.menu-modulos {
+  position: relative;
+  display: inline-block;
+  z-index: 9999;
+}
+
+/* Botón principal */
+.btn-modulos {
+  background-color: #800020;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: background 0.3s ease;
+}
+
+.btn-modulos:hover {
+  background-color: #a0002a;
+}
+
+/* Submenú desplegable */
+.submenu-modulos {
+  display: none;
+  position: fixed; /* 👈 antes era absolute: esto lo saca del contenedor que lo corta */
+  top: 70px; /* 👈 ajusta esta distancia según donde esté el botón */
+  left: 20px; /* 👈 ajusta según alineación deseada */
+  background-color: #111;
+  border: 1px solid #800020;
+  border-radius: 8px;
+  overflow-y: auto;
+  z-index: 99999; /* 👈 lo pone encima de todo */
+  min-width: 260px;
+  max-height: 260px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+/* Opciones del submenú */
+.submenu-modulos a {
+  display: block;
+  color: white;
+  padding: 10px;
+  text-decoration: none;
+  transition: background 0.3s;
+  font-size: 0.95rem;
+}
+
+.submenu-modulos a:hover {
+  background-color: #800020;
+}
+</style>
+
+<script>
+function toggleModulos() {
+  const submenu = document.getElementById("submenuModulos");
+  submenu.style.display = submenu.style.display === "block" ? "none" : "block";
+}
+
+// Cierra el menú si se hace clic fuera
+document.addEventListener("click", e => {
+  const menu = document.querySelector(".menu-modulos");
+  if (!menu.contains(e.target)) {
+    document.getElementById("submenuModulos").style.display = "none";
+  }
+});
+</script>
+
+    <!-- Solo botón Juegos -->
+    <nav class="nav-links" aria-label="Secciones">
+      <a class="badge" href="#juegos" id="btnMostrarJuegos">Juegos 🎮</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="hamburger" aria-label="Abrir menú móvil">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Sección de Juegos oculta inicialmente -->
+<section class="section card card-pad" id="juegos" style="display:none; margin-top:2rem;">
+  <h2 class="title-lg">🎮 Juegos y Dinámicas</h2>
+  <p class="muted">Gira la ruleta o lanza el dado y gana premios o cupones.</p>
+
+  <div style="display:flex;gap:3rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem;">
+    <!-- RULETA -->
+    <div style="text-align:center; min-width:360px;">
+      <h3 class="title-lg">🎡 Ruleta de Premios</h3>
+      <div id="wheelWrap" style="position:relative; width:360px; height:360px; margin:auto;">
+        <div id="wheelContainer" style="width:100%; height:100%; border-radius:50%; overflow:visible; will-change:transform; transition: transform 4s cubic-bezier(.17,.67,.83,.67);">
+          <canvas id="wheelCanvas" width="360" height="360" style="display:block; border-radius:50%; background:transparent;"></canvas>
+        </div>
+        <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0;
+                    border-left:12px solid transparent; border-right:12px solid transparent; border-bottom:20px solid var(--brand); z-index:40;"></div>
+        <div id="premioRuleta" style="position:absolute; left:50%; bottom:10px; transform:translateX(-50%); color:var(--text); font-weight:700; font-size:1rem; z-index:41;">
+          ?
+        </div>
+      </div>
+      <div style="margin-top:.9rem;">
+        <button class="btn btn-primary" id="btnRuleta">Girar Ruleta</button>
+      </div>
+      <p id="msgRuleta" class="muted" style="margin-top:.6rem; font-weight:600;"></p>
+    </div>
+
+    <!-- DADO -->
+    <div style="text-align:center; min-width:300px;">
+      <h3 class="title-lg">🎲 Lanzar el Dado</h3>
+      <div id="dadoBox" style="width:160px;height:160px;margin:1.2rem auto;border-radius:18px;border:4px solid var(--brand);display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:0 8px 25px rgba(128,0,32,0.12);">
+        <div id="dadoFace" style="font-size:64px;color:var(--text);font-weight:800;transform-origin:center center;transition:transform .2s ease;"></div>
+      </div>
+      <div>
+        <button class="btn btn-primary" id="btnDado">Lanzar Dado</button>
+      </div>
+      <p id="msgDado" class="muted" style="margin-top:.6rem; font-weight:600;"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Mostrar/ocultar sección de Juegos */
+document.getElementById("btnMostrarJuegos").addEventListener("click", () => {
+  const sec = document.getElementById("juegos");
+  sec.style.display = (sec.style.display === "none" || sec.style.display === "") ? "block" : "none";
+  sec.scrollIntoView({ behavior: "smooth" });
+});
+
+/* =========================
+   Ruleta y Dado
+   ========================= */
+const premiosRuleta = ["10% de descuento","20% de descuento","Envío gratis","5% de descuento","Cupón sorpresa","Nada 😢"];
+const premiosDadoMap = {1:"5% de descuento",2:"10% de descuento",3:"15% de descuento",4:"Envío gratis",5:"Cupón sorpresa",6:"Nada 😢"};
+const cssVars = getComputedStyle(document.documentElement);
+const colorBrand = cssVars.getPropertyValue('--brand').trim() || '#800020';
+const colorBrand2 = cssVars.getPropertyValue('--brand-2').trim() || '#4d0013';
+const colorBorder = cssVars.getPropertyValue('--border').trim() || '#33000c';
+const colorText = cssVars.getPropertyValue('--text').trim() || '#fff';
+
+/* Ruleta */
+const wheelCanvas = document.getElementById('wheelCanvas');
+const wheelCtx = wheelCanvas.getContext('2d');
+const wheelContainer = document.getElementById('wheelContainer');
+const prizeLabel = document.getElementById('premioRuleta');
+const btnRuleta = document.getElementById('btnRuleta');
+const msgRuleta = document.getElementById('msgRuleta');
+const W = wheelCanvas.width, H = wheelCanvas.height, cx = W/2, cy = H/2;
+const radius = Math.min(W,H)/2 - 8;
+const sections = premiosRuleta.length;
+const sectorDeg = 360 / sections;
+
+function drawWheel() {
+  wheelCtx.clearRect(0,0,W,H);
+  for (let i=0;i<sections;i++){
+    const start = (i * 2 * Math.PI) / sections;
+    const end = ((i+1) * 2 * Math.PI) / sections;
+    wheelCtx.beginPath();
+    wheelCtx.moveTo(cx,cy);
+    wheelCtx.arc(cx,cy, radius, start, end);
+    wheelCtx.closePath();
+    wheelCtx.fillStyle = (i%2===0)?colorBrand:colorBrand2;
+    wheelCtx.fill();
+    wheelCtx.lineWidth = 2;
+    wheelCtx.strokeStyle = colorBorder;
+    wheelCtx.stroke();
+    wheelCtx.save();
+    wheelCtx.translate(cx,cy);
+    const angle = start + (end - start)/2;
+    wheelCtx.rotate(angle);
+    wheelCtx.textAlign = 'right';
+    wheelCtx.fillStyle = colorText;
+    wheelCtx.font = (premiosRuleta[i].length > 12) ? 'bold 12px Arial' : 'bold 14px Arial';
+    wheelCtx.fillText(premiosRuleta[i], radius - 12, 6);
+    wheelCtx.restore();
+  }
+  wheelCtx.beginPath();
+  wheelCtx.arc(cx,cy,40,0,2*Math.PI);
+  wheelCtx.fillStyle = 'rgba(0,0,0,0.12)';
+  wheelCtx.fill();
+  wheelCtx.lineWidth = 2;
+  wheelCtx.strokeStyle = colorBorder;
+  wheelCtx.stroke();
+}
+drawWheel();
+
+function easeOutCubic(t){ return 1 - Math.pow(1-t,3); }
+
+function spinWheel() {
+  const last = localStorage.getItem('ruleta_last');
+  if (last && (Date.now() - parseInt(last) < 24*60*60*1000)) {
+    const remaining = 24*60*60*1000 - (Date.now() - parseInt(last));
+    const hours = Math.ceil(remaining / 3600000);
+    msgRuleta.textContent = `⏳ Ya giraste. Intenta en ${hours}h.`;
+    return;
+  }
+  btnRuleta.disabled = true; msgRuleta.textContent = '';
+  const targetIndex = Math.floor(Math.random()*sections);
+  const extraTurns = 5 + Math.floor(Math.random()*3);
+  const targetDeg = targetIndex * sectorDeg + sectorDeg/2;
+  const totalDeg = extraTurns*360 + (360 - targetDeg) + (Math.random()* (sectorDeg - 6) - (sectorDeg/2 - 3));
+  const duration = 4200;
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed/duration,1);
+    const eased = easeOutCubic(t);
+    const current = eased * totalDeg;
+    wheelContainer.style.transform = `rotate(${current}deg)`;
+    if(t<1) requestAnimationFrame(frame);
+    else{
+      const finalDeg = current % 360;
+      let idx = Math.floor(((360 - finalDeg + sectorDeg/2) % 360) / sectorDeg);
+      idx = (idx + sections) % sections;
+      const won = premiosRuleta[idx];
+      prizeLabel.textContent = won;
+      msgRuleta.textContent = `🎉 Ganaste: ${won}`;
+      localStorage.setItem('ruleta_last', Date.now().toString());
+      btnRuleta.disabled = false;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+btnRuleta.addEventListener('click', spinWheel);
+
+/* Dado */
+const btnDado = document.getElementById('btnDado');
+const dadoFace = document.getElementById('dadoFace');
+const msgDado = document.getElementById('msgDado');
+
+function rollDice() {
+  const last = localStorage.getItem('dado_last');
+  if(last && (Date.now() - parseInt(last) < 24*60*60*1000)) {
+    const remaining = 24*60*60*1000 - (Date.now() - parseInt(last));
+    const hours = Math.ceil(remaining/3600000);
+    msgDado.textContent = `⏳ Ya tiraste. Intenta en ${hours}h.`; return;
+  }
+  btnDado.disabled = true; msgDado.textContent=''; dadoFace.textContent='';
+  let cycles = 18, t=0;
+  const interval = setInterval(()=>{
+    t++;
+    const num = Math.floor(Math.random()*6)+1;
+    dadoFace.textContent=num;
+    const angle=(Math.random()*720-360), scale=1+(0.15+Math.random()*0.45);
+    dadoFace.style.transform=`rotate(${angle}deg) scale(${scale})`;
+    const box = document.getElementById('dadoBox');
+    if(box) box.style.boxShadow='0 12px 30px rgba(128,0,32,0.25)';
+    if(t>=cycles){
+      clearInterval(interval);
+      const final=Math.floor(Math.random()*6)+1;
+      dadoFace.style.transform='rotate(0deg) scale(1)';
+      dadoFace.textContent=final;
+      const prize = premiosDadoMap[final];
+      msgDado.textContent=`🎉 Ganaste: ${prize}`;
+      localStorage.setItem('dado_last', Date.now().toString());
+      btnDado.disabled=false;
+      if(box) setTimeout(()=>box.style.boxShadow='0 8px 25px rgba(128,0,32,0.12)',200);
+    }
+  },90);
+}
+btnDado.addEventListener('click', rollDice);
+
+/* Estado inicial bloqueos */
+(function initStatus(){
+  const rlast = localStorage.getItem('ruleta_last');
+  if(rlast && (Date.now()-parseInt(rlast)<24*60*60*1000)) msgRuleta.textContent='⏳ Ya giraste la ruleta hoy.';
+  const dlast = localStorage.getItem('dado_last');
+  if(dlast && (Date.now()-parseInt(dlast)<24*60*60*1000)) msgDado.textContent='⏳ Ya lanzaste el dado hoy.';
+})();
+</script>
+
+<style>
+/* Ajustes estéticos extra */
+#wheelWrap { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.4)); }
+#dadoFace { user-select:none; }
+</style>
+
+
+<!-- Botón Carrito -->
+<button id="btnCarrito" class="btn btn-primary" style="position:fixed; top:1rem; right:1rem; z-index:100;">
+  🛒 Carrito
+</button>
+
+<!-- Sección Carrito (oculta inicialmente) -->
+<section class="section card card-pad" id="carrito" style="display:none; position:fixed; top:60px; right:1rem; width:360px; max-height:80vh; overflow-y:auto; z-index:99;">
+  <h2 class="title-lg">🛒 Carrito de Compras</h2>
+  <div id="carrito-body" style="display:grid; gap:1rem; margin-top:1rem;">
+    <p>El carrito está vacío</p>
+  </div>
+  <h3 id="total-carrito" style="margin-top:1rem;">Total: $0</h3>
+  <button class="btn btn-outline" onclick="vaciarCarrito()">Vaciar carrito</button>
+</section>
+
+<script>
+  let carrito = [];
+
+  // Mostrar/ocultar carrito
+  const btnCarrito = document.getElementById("btnCarrito");
+  const carritoSec = document.getElementById("carrito");
+  btnCarrito.addEventListener("click", () => {
+    carritoSec.style.display = carritoSec.style.display === "none" || carritoSec.style.display === "" ? "block" : "none";
+  });
+
+  function agregarCarrito(nombre, color, talla, cantidad) {
+    let precio = 0;
+    let img = "";
+
+    const productos = document.querySelectorAll(".product");
+    productos.forEach(prod => {
+      if (prod.dataset.nombre === nombre) {
+        precio = parseInt(prod.dataset.precio);
+        img = prod.querySelector("img").src;
+      }
+    });
+
+    const item = { nombre, color, talla, cantidad: parseInt(cantidad), precio, img };
+    carrito.push(item);
+    renderCarrito();
+    carritoSec.style.display = "block"; // abre el carrito al agregar
+  }
+
+  function renderCarrito() {
+    const contenedor = document.getElementById("carrito-body");
+    contenedor.innerHTML = "";
+
+    if (carrito.length === 0) {
+      contenedor.innerHTML = "<p>El carrito está vacío</p>";
+      document.getElementById("total-carrito").innerText = "Total: $0";
+      return;
+    }
+
+    let total = 0;
+
+    carrito.forEach((item, index) => {
+      const subtotal = item.precio * item.cantidad;
+      total += subtotal;
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.display = "flex";
+      card.style.alignItems = "center";
+      card.style.gap = "1rem";
+      card.style.padding = ".5rem";
+
+      card.innerHTML = `
+        <img src="${item.img}" alt="${item.nombre}" style="width:80px; border-radius:8px;">
+        <div style="flex:1">
+          <h4 style="margin:0">${item.nombre}</h4>
+          <p style="margin:0.2rem 0;">Color: ${item.color} | Talla: ${item.talla}</p>
+          <p style="margin:0.2rem 0;">Cantidad: ${item.cantidad}</p>
+          <p style="margin:0.2rem 0;">Precio: $${item.precio.toLocaleString()}</p>
+          <p style="margin:0.2rem 0;"><strong>Total: $${subtotal.toLocaleString()}</strong></p>
+        </div>
+        <button onclick="eliminarItem(${index})" style="background:red; color:#fff; border:none; padding:.3rem .6rem; border-radius:5px; cursor:pointer;">❌</button>
+      `;
+
+      contenedor.appendChild(card);
+    });
+
+    document.getElementById("total-carrito").innerText = "Total: $" + total.toLocaleString();
+  }
+
+  function eliminarItem(index) {
+    carrito.splice(index, 1);
+    renderCarrito();
+  }
+
+  function vaciarCarrito() {
+    carrito = [];
+    renderCarrito();
+  }
+</script>
+
+
+
+
+   <!-- Menú móvil -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-sheet card-pad">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:1.05rem">Menú</strong>
+      <button class="btn btn-outline" id="closeMenu" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="newsletter" aria-label="Menú móvil" style="margin-top:1rem">
+      <a class="badge" href="#juegos" id="btnMostrarJuegosMobile" onclick="hideMenu()">Juegos 🎮</a>
+    </nav>
+  </div>
+</div>
+
+<script>
+  // Cierra el menú móvil
+  const closeMenuBtn = document.getElementById("closeMenu");
+  const mobileMenu = document.getElementById("mobileMenu");
+
+  closeMenuBtn.addEventListener("click", () => {
+    mobileMenu.style.display = "none";
+  });
+
+  function hideMenu() {
+    mobileMenu.style.display = "none";
+    // opcional: desplaza hacia la sección de juegos
+    const sec = document.getElementById("juegos");
+    if(sec) sec.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Abrir sección de juegos desde menú móvil
+  const btnJuegosMobile = document.getElementById("btnMostrarJuegosMobile");
+  btnJuegosMobile.addEventListener("click", () => {
+    const sec = document.getElementById("juegos");
+    if(sec) sec.style.display = "block";
+  });
+</script>
+
+
+<!-- Main -->
+<main class="container section">
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-inner">
+      <div class="card-pad">
+        <div class="kicker" style="margin-bottom:.6rem">
+          <span class="badge">Nueva temporada</span>
+          <span class="badge">-25% en selección</span>
+        </div>
+        <h1 class="title-xl" style="margin-top:.2rem">Estilo que se siente bien</h1>
+        <p class="muted" style="margin-top:.5rem">Prendas esenciales con materiales sustentables. Envíos a toda Colombia y cambios sin costo.</p>
+        <div style="display:flex;gap:.6rem;margin-top:.8rem">
+          <a class="btn btn-primary" href="#productos">Comprar ahora →</a>
+          <!-- Se elimina el botón de ofertas -->
+        </div>
+      </div>
+
+      <div class="card" style="overflow:hidden">
+        <img src="https://i.postimg.cc/nLNQhhrw/Whats-App-Image-2025-10-30-at-1-23-14-PM.jpg" alt="Logo de la empresa" width="500">
+      </div>
+    </div>
+  </section>
+
+  <!-- Cuerpo con sidebar + productos -->
+  <section class="section" id="productos" style="margin-top:1.25rem">
+    <div class="row">
+      <!-- Sidebar filtros -->
+      <aside class="filters card card-pad md-col-4 lg-col-3" aria-label="Filtros de productos">
+        <h2 class="title-lg">Filtrar</h2>
+
+        <div class="group" style="margin-top:.6rem">
+          <label for="categoria">Categoría</label>
+          <select id="categoria">
+            <option>Todo</option>
+            <option>Camisas</option>
+            <option>Pantalones</option>
+            <option>Sudadera</option>
+            <option>Accesorios</option>
+          </select>
+        </div>
+
+        <div class="group" style="margin-top:.6rem">
+          <label for="talla">Talla</label>
+          <select id="talla">
+            <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
+          </select>
+        </div>
+
+        <div class="group" style="margin-top:.6rem">
+          <label for="precio">Precio (hasta $<span id="precioOut">250.000</span>)</label>
+          <input id="precio" type="range" min="30000" max="250000" step="5000" value="250000"
+                 oninput="document.getElementById('precioOut').textContent = Number(this.value).toLocaleString('es-CO')" />
+        </div>
+
+        <div class="group" style="margin-top:.6rem">
+          <label for="buscar">Buscar</label>
+          <input id="buscar" type="search" placeholder="Ej: jean, hoodie..." />
+        </div>
+
+        <div style="display:flex;gap:.5rem;margin-top:.8rem">
+          <button class="btn btn-outline" onclick="limpiarFiltros()">Limpiar</button>
+          <button class="btn btn-primary" onclick="aplicarFiltros()">Aplicar filtros</button>
+        </div>
+      </aside>
+
+      <!-- Grid de productos -->
+      <div class="md-col-8 lg-col-9">
+        <div class="row" style="align-items:center;margin-bottom:1rem">
+          <div style="grid-column: span 6"><h2 class="title-lg">Productos destacados</h2></div>
+          <div style="grid-column: span 6; justify-self:end;">
+            <span class="badge">Entrega 24-48h</span>
+            <span class="badge">Cambios gratis 30 días</span>
+          </div>
+        </div>
+        <!-- Aquí irían los productos -->
+        <div class="row" id="lista-productos"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+          <div class="products" id="listaProductos">
+          
+           <!-- Producto 1 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="35000" data-nombre="Blusa estilo hip hop">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAbic6mW6BR7yFcSZrgQUXu5JXggsgf0VLar3WLZKuFlGCoBEDlOGD8TMDSfwYugamAkM&usqp=CAU" alt="Blusa estilo hip hop" />
+
+  <h3 class="title-lg">Blusa estilo hip hop</h3>
+  <p class="muted">Suave, fresca y versátil.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$35.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Blusa-hiphop">
+        <option>Negro</option>
+        <option>Blanco</option>
+        <option>Rojo</option>
+        <option>Azul</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Blusa-hiphop">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Blusa-hiphop" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Blusa estilo hip hop',
+        document.getElementById('color-Blusa-hiphop').value,
+        document.getElementById('talla-Blusa-hiphop').value,
+        document.getElementById('cantidad-Blusa-hiphop').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+<!-- Producto 2 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="35000" data-nombre="Camiseta estilo hip hop">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4WzfXI9fsS-jzVdRc7PssKCJ9UjH0TVl09ZbP1KoJ_kBL62aw9KJkfqVHeTZxJgskYlw&usqp=CAU" alt="Camiseta estilo hip hop" />
+
+  <h3 class="title-lg">Camiseta estilo hip hop</h3>
+  <p class="muted">Camiseta ancha.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$35.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Camiseta-hiphop">
+        <option>Blanco</option>
+        <option>Negro</option>
+        <option>Beige</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Camiseta-hiphop">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Camiseta-hiphop" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Camiseta estilo hip hop',
+        document.getElementById('color-Camiseta-hiphop').value,
+        document.getElementById('talla-Camiseta-hiphop').value,
+        document.getElementById('cantidad-Camiseta-hiphop').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+<!-- Producto 3 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="40000" data-nombre="Camiseta de beisbol">
+  <img src="https://img.joomcdn.net/4468cb93ef001d9fe022f8696da613c2312b675a_original.jpeg" alt="Camiseta de beisbol" />
+
+  <h3 class="title-lg">Camiseta de beisbol</h3>
+  <p class="muted">Camiseta sencilla con estampado.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$40.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Camiseta-beisbol">
+        <option>Negro</option>
+        <option>Blanco</option>
+        <option>Rosa</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Camiseta-beisbol">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Camiseta-beisbol" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Camiseta de beisbol',
+        document.getElementById('color-Camiseta-beisbol').value,
+        document.getElementById('talla-Camiseta-beisbol').value,
+        document.getElementById('cantidad-Camiseta-beisbol').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 4 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="49000" data-nombre="Blusa sencilla sin mangas">
+  <img src="https://m.media-amazon.com/images/I/51SvcBXE4PL._UY350_.jpg" alt="Blusa sencilla sin mangas" />
+
+  <h3 class="title-lg">Blusa sencilla sin mangas</h3>
+  <p class="muted">Termina tu look con un toque minimal.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$49.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Blusa-sinmangas">
+        <option>Negro</option>
+        <option>Beige</option>
+        <option>Blanco</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Blusa-sinmangas">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Blusa-sinmangas" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Blusa sencilla sin mangas',
+        document.getElementById('color-Blusa-sinmangas').value,
+        document.getElementById('talla-Blusa-sinmangas').value,
+        document.getElementById('cantidad-Blusa-sinmangas').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+            <!-- Producto 5 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="34000" data-nombre="Camiseta con estampado del rapero tupac">
+  <img src="https://ae-pic-a1.aliexpress-media.com/kf/S04c55f5842d14ec998f212b3d70e217f0.jpg" alt="Camiseta con estampado del rapero Tupac" />
+
+  <h3 class="title-lg">Camiseta con estampado del rapero Tupac</h3>
+  <p class="muted">Tela delgada con estampado en la espalda.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$34.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Camiseta-Tupac">
+        <option>Negro</option>
+        <option>Blanco</option>
+        <option>Gris</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Camiseta-Tupac">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Camiseta-Tupac" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Camiseta con estampado del rapero Tupac',
+        document.getElementById('color-Camiseta-Tupac').value,
+        document.getElementById('talla-Camiseta-Tupac').value,
+        document.getElementById('cantidad-Camiseta-Tupac').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+          <!-- Producto 6 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="40000" data-nombre="Camiseta con graffiti">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4ttvPW02WDhd8sNrdwGW0NS3nTzm2vAa88g&s" alt="Camiseta con graffiti" />
+
+  <h3 class="title-lg">Camiseta con graffiti</h3>
+  <p class="muted">Camiseta con un estampado de graffiti.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$40.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-Camiseta-graffiti">
+        <option>Azul</option>
+        <option>Blanco</option>
+        <option>Negro</option>
+      </select>
+    </label>
+
+    <label>Talla:
+      <select id="talla-Camiseta-graffiti">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+
+    <label>Cantidad:
+      <input type="number" id="cantidad-Camiseta-graffiti" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito(
+        'Camiseta con graffiti',
+        document.getElementById('color-Camiseta-graffiti').value,
+        document.getElementById('talla-Camiseta-graffiti').value,
+        document.getElementById('cantidad-Camiseta-graffiti').value
+      )">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+<!-- Producto 7 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="30000" data-nombre="Camiseta con estampado de hip hop">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMaQh0ji-c-4nSV-asFerFsT6qd5xWlDlcBQ&s" alt="Camiseta con estampado de hip hop" />
+  <h3 class="title-lg">Camiseta básica con estampado</h3>
+  <p class="muted">Ligero y perfecto para días soleados.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 30.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-hiphop">
+        <option>Blanco</option>
+        <option>Negro</option>
+        <option>Azul</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-hiphop">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-hiphop" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Camiseta con estampado de hip hop', document.getElementById('color-hiphop').value, document.getElementById('talla-hiphop').value, document.getElementById('cantidad-hiphop').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 8 -->
+<article class="product card card-pad" data-categoria="Camisas" data-precio="31000" data-nombre="Camiseta básica">
+  <img src="https://i.etsystatic.com/44657948/r/il/394480/6964897930/il_fullxfull.6964897930_a83p.jpg" alt="Camiseta básica" />
+  <h3 class="title-lg">Camiseta básica</h3>
+  <p class="muted">Camiseta básica con estampado.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 31.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-basica">
+        <option>Blanco</option>
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-basica">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-basica" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Camiseta básica', document.getElementById('color-basica').value, document.getElementById('talla-basica').value, document.getElementById('cantidad-basica').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 9 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="85000" data-nombre="Jean ancho">
+  <img src="https://http2.mlstatic.com/D_NQ_NP_950340-CBT79660210565_092024-O.webp" alt="Jean ancho" />
+  <h3 class="title-lg">Jean ancho</h3>
+  <p class="muted">Jean casual.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 85.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-jean-ancho">
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-jean-ancho">
+        <option>28</option>
+        <option>30</option>
+        <option>32</option>
+        <option selected>34</option>
+        <option>36</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-jean-ancho" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Jean ancho', document.getElementById('color-jean-ancho').value, document.getElementById('talla-jean-ancho').value, document.getElementById('cantidad-jean-ancho').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 10 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="76000" data-nombre="Pantalon ancho">
+  <img src="https://m.media-amazon.com/images/I/31fCLM4llKL._SY1000_.jpg" alt="Pantalon ancho" />
+  <h3 class="title-lg">Pantalón ancho</h3>
+  <p class="muted">Jean ancho sencillo.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 76.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-ancho">
+        <option>Azul</option>
+        <option>Negro</option>
+        <option>Celeste</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-ancho">
+        <option>28</option>
+        <option>30</option>
+        <option selected>32</option>
+        <option>34</option>
+        <option>36</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-ancho" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon ancho', document.getElementById('color-pantalon-ancho').value, document.getElementById('talla-pantalon-ancho').value, document.getElementById('cantidad-pantalon-ancho').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 11 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="80000" data-nombre="Pantalon de sudadera">
+  <img src="https://m.media-amazon.com/images/I/71cVN5xfNNL._UF894,1000_QL80_.jpg" alt="Pantalon de sudadera" />
+  <h3 class="title-lg">Pantalón de sudadera</h3>
+  <p class="muted">Sudadera ancha sencilla.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 80.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-sudadera">
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-sudadera">
+        <option>28</option>
+        <option>30</option>
+        <option selected>32</option>
+        <option>34</option>
+        <option>36</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-sudadera" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon de sudadera', document.getElementById('color-pantalon-sudadera').value, document.getElementById('talla-pantalon-sudadera').value, document.getElementById('cantidad-pantalon-sudadera').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+            <!-- Producto 12 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="82000" data-nombre="Jean ancho">
+  <img src="https://img.kwcdn.com/product/fancy/f23a3a61-cb88-4757-af52-1b3fd69a6d51.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp" alt="Jean ancho 2" />
+  <h3 class="title-lg">Jean ancho</h3>
+  <p class="muted">Jean casual.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 82.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-jean-ancho-2">
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-jean-ancho-2">
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-jean-ancho-2" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Jean ancho', document.getElementById('color-jean-ancho-2').value, document.getElementById('talla-jean-ancho-2').value, document.getElementById('cantidad-jean-ancho-2').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 13 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="70000" data-nombre="Pantalon ancho con estampado">
+  <img src="https://i.ebayimg.com/images/g/0OIAAOSw0eReoUsv/s-l1200.jpg" alt="Pantalon ancho con estampado" />
+  <h3 class="title-lg">Pantalón ancho con estampado</h3>
+  <p class="muted">Jean sencillo.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 70.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-ancho-estampado">
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-ancho-estampado">
+        <option>28</option>
+        <option>30</option>
+        <option>32</option>
+        <option selected>34</option>
+        <option>36</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-ancho-estampado" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon ancho con estampado', document.getElementById('color-pantalon-ancho-estampado').value, document.getElementById('talla-pantalon-ancho-estampado').value, document.getElementById('cantidad-pantalon-ancho-estampado').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+<!-- Producto 14 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="60000" data-nombre="Pantalon de sudadera">
+  <img src="https://assets.adidas.com/images/w_383,h_383,f_auto,q_auto,fl_lossy,c_fill,g_auto/c87749bc2db8494c94a4c14aa3718d38_9366/pantalon-deportivo-adicolor-baggy-fit-firebird.jpg" alt="Pantalon de sudadera" />
+  <h3 class="title-lg">Pantalón de sudadera</h3>
+  <p class="muted">Pantalón de sudadera casual.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 60.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-de-sudadera">
+        <option>Negro</option>
+        <option>Gris</option>
+        <option>Azul</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-de-sudadera">
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-de-sudadera" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon de sudadera', document.getElementById('color-pantalon-de-sudadera').value, document.getElementById('talla-pantalon-de-sudadera').value, document.getElementById('cantidad-pantalon-de-sudadera').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+          <!-- Producto 15 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="60000" data-nombre="Pantalon ancho clasico">
+  <img src="https://m.media-amazon.com/images/I/41nzueTV3fL._AC_.jpg" alt="Pantalon ancho clasico" />
+  <h3 class="title-lg">Pantalón ancho clásico</h3>
+  <p class="muted">Jean ancho sencillo.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 60.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-ancho-clasico">
+        <option>Beige</option>
+        <option>Azul</option>
+        <option>Negro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-ancho-clasico">
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-ancho-clasico" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon ancho clasico', document.getElementById('color-pantalon-ancho-clasico').value, document.getElementById('talla-pantalon-ancho-clasico').value, document.getElementById('cantidad-pantalon-ancho-clasico').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 16 -->
+<article class="product card card-pad" data-categoria="Pantalones" data-precio="56000" data-nombre="Pantalon bermuda">
+  <img src="https://image.dhgate.com/webp/m/0x0/f2/albu/g15/M01/65/39/rBVa3mH4WJyAZdzEAAPJSlHP5kM129.jpg" alt="Pantalon bermuda" />
+  <h3 class="title-lg">Pantalón bermuda</h3>
+  <p class="muted">Pantalón corto con estampados.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 56.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-pantalon-bermuda">
+        <option>Negro</option>
+        <option>Gris</option>
+        <option>Azul oscuro</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-pantalon-bermuda">
+        <option>28</option>
+        <option>30</option>
+        <option selected>32</option>
+        <option>34</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-pantalon-bermuda" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Pantalon bermuda', document.getElementById('color-pantalon-bermuda').value, document.getElementById('talla-pantalon-bermuda').value, document.getElementById('cantidad-pantalon-bermuda').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+           <!-- Producto 17 -->
+<article class="product card card-pad" data-categoria="Sudaderas" data-precio="76000" data-nombre="Sudadera con brillos">
+  <img src="https://ae-pic-a1.aliexpress-media.com/kf/Se0a770e77e3e47c5a6a00043f41d5ed7k.jpg" alt="Sudadera con brillos" />
+  <h3 class="title-lg">Sudadera con brillos</h3>
+  <p class="muted">Sudadera corta con detalles brillantes.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 76.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-sudadera-brillos">
+        <option>Negro</option>
+        <option>Beige</option>
+        <option>Rojo</option>
+      </select>
+    </label>
+    <label>Talla:
+      <select id="talla-sudadera-brillos">
+        <option>XS</option>
+        <option>S</option>
+        <option selected>M</option>
+        <option>L</option>
+        <option>XL</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-sudadera-brillos" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Sudadera con brillos', document.getElementById('color-sudadera-brillos').value, document.getElementById('talla-sudadera-brillos').value, document.getElementById('cantidad-sudadera-brillos').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+            <!-- Producto 18 -->
+<article class="product card card-pad" data-categoria="Sudaderas" data-precio="76000" data-nombre="Sudadera sencilla">
+  <img src="https://img4.dhresource.com/webp/m/0x0/f3/albu/ys/h/04/e0eae13c-9de7-45b2-b5d0-114f0eeca49b.jpg" alt="Sudadera sencilla" />
+  <h3 class="title-lg">Sudadera sencilla</h3>
+  <p class="muted">Sudadera básica y cómoda.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 76.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-sudadera-sencilla">
+        <option>Negro</option>
+        <option>Beige</option>
+        <option>Marrón</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-sudadera-sencilla" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Sudadera sencilla', document.getElementById('color-sudadera-sencilla').value, '-', document.getElementById('cantidad-sudadera-sencilla').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+            
+           <!-- Producto 19 -->
+<article class="product card card-pad" data-categoria="Accesorios" data-precio="35000" data-nombre="Cadena urbana">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH90ejMsO7WQQZYdD02quD8FOcrUN6A7h9LA&s" alt="Cadena urbana" />
+  <h3 class="title-lg">Cadena urbana</h3>
+  <p class="muted">Cadena metálica estilo urbano.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 35.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Cantidad:
+      <input type="number" id="cantidad-cadena-urbana" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Cadena urbana', '-', '-', document.getElementById('cantidad-cadena-urbana').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+<!-- Producto 20 -->
+<article class="product card card-pad" data-categoria="Accesorios" data-precio="50000" data-nombre="Bolso pequeño">
+  <img src="https://i.etsystatic.com/50946385/r/il/c39c67/5906043402/il_fullxfull.5906043402_3gra.jpg" alt="Bolso pequeño" />
+  <h3 class="title-lg">Bolso pequeño</h3>
+  <p class="muted">Bolso pequeño con diseño moderno.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 50.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Color:
+      <select id="color-bolso-pequeno">
+        <option>Negro</option>
+        <option>Azul</option>
+      </select>
+    </label>
+    <label>Cantidad:
+      <input type="number" id="cantidad-bolso-pequeno" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Bolso pequeño', document.getElementById('color-bolso-pequeno').value, '-', document.getElementById('cantidad-bolso-pequeno').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+<!-- Producto 21 -->
+<article class="product card card-pad" data-categoria="Accesorios" data-precio="25000" data-nombre="Cadena sencilla">
+  <img src="https://http2.mlstatic.com/D_NQ_NP_934193-MCO76589470437_052024-O.webp" alt="Cadena sencilla" />
+  <h3 class="title-lg">Cadena sencilla</h3>
+  <p class="muted">Cadena sencilla y elegante para combinar con cualquier estilo.</p>
+  <div class="price" style="margin-top:.5rem"><strong>$ 25.000</strong></div>
+
+  <!-- Opciones -->
+  <div style="margin-top:.6rem; display:grid; gap:.5rem;">
+    <label>Cantidad:
+      <input type="number" id="cantidad-cadena-sencilla" min="1" value="1" style="width:70px;">
+    </label>
+  </div>
+
+  <div style="margin-top:.6rem">
+    <button class="btn btn-primary"
+      onclick="agregarCarrito('Cadena sencilla', '-', '-', document.getElementById('cantidad-cadena-sencilla').value)">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulario de compra -->
+    <section class="section card card-pad" id="formulario">
+      <h2 class="title-lg">Formulario de Compra</h2>
+      <p class="muted">Por favor completa tus datos para finalizar el pedido.</p>
+
+      <form id="compraForm" class="newsletter form-ancho-triple">
+        <!-- Datos personales -->
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" name="nombre" required placeholder="Ej: Ana Pérez" />
+
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" name="email" required placeholder="Ej: ana@email.com" />
+
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="Ej: 300 123 4567" pattern="^[0-9\s]{7,15}$" />
+
+        <!-- Dirección -->
+        <label for="direccion">Dirección de envío</label>
+        <input type="text" id="direccion" name="direccion" required placeholder="Ej: Calle 10 #12-34, Bogotá" />
+
+        <label for="ciudad">Ciudad</label>
+        <input type="text" id="ciudad" name="ciudad" required placeholder="Ej: Medellín" />
+
+        <!-- Selección de pago -->
+        <label for="metodo">Método de pago</label>
+        <select id="metodo" name="metodo" required>
+          <option value="">Seleccionar...</option>
+          <option value="tarjeta">Tarjeta de crédito / débito</option>
+          <option value="nequi">Nequi / Daviplata</option>
+          <option value="contraentrega">Pago contra entrega</option>
+        </select>
+
+        <!-- Botones -->
+        <div style="display:flex;gap:.5rem;margin-top:1rem">
+          <button type="reset" class="btn btn-outline">Limpiar</button>
+          <button type="submit" class="btn btn-primary">Finalizar compra</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="section card card-pad" style="margin-top:1.25rem">
+      <div class="row">
+        <div class="md-col-6">
+          <h2 class="title-lg">Únete y recibe 10% OFF</h2>
+          <p class="muted">Promos, lanzamientos y tendencias. Sin spam, lo prometemos 💌</p>
+        </div>
+        <form class="md-col-6 newsletter" onsubmit="event.preventDefault(); alert('¡Gracias por suscribirte!');">
+          <label class="visually-hidden" for="email">Correo</label>
+          <input id="email" type="email" placeholder="tu@email.com" required />
+          <button class="btn btn-primary" type="submit">Suscribirme</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="display:flex;align-items:center;gap:.6rem"><span class="brand-mark" aria-hidden="true"></span><strong>NovaWear</strong></div>
+        <p class="muted small" style="margin-top:.5rem">Moda responsable diseñada en Colombia. Textiles certificados y procesos conscientes.</p>
+      </div>
+      <div>
+        <strong>Compañía</strong>
+        <ul class="muted small" style="list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.25rem">
+          <li><a href="#">Acerca de</a></li>
+          <li><a href="#">Sostenibilidad</a></li>
+          <li><a href="#">Trabaja con nosotros</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong>Ayuda</strong>
+        <ul class="muted small" style="list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.25rem">
+          <li><a href="#">Envíos y cambios</a></li>
+          <li><a href="#">Garantías</a></li>
+          <li><a href="#">Soporte</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong>Legal</strong>
+        <ul class="muted small" style="list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.25rem">
+          <li><a href="#">Términos</a></li>
+          <li><a href="#">Privacidad</a></li>
+          <li><a href="#">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast carrito -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Añadido al carrito ✅</div>
+
+  <script>
+    // Referencias de UI
+    const mobileMenu = document.getElementById('mobileMenu');
+    const openMenuBtn = document.getElementById('openMenu');
+    const closeMenuBtn = document.getElementById('closeMenu');
+    const cartBtn = document.getElementById('cartBtn');
+    const toast = document.getElementById('toast');
+    const lista = document.getElementById('listaProductos');
+
+    // Mostrar / ocultar menú móvil
+    function showMenu(){
+      mobileMenu.style.display = 'block';
+      mobileMenu.setAttribute('aria-hidden', 'false');
+    }
+    function hideMenu(){
+      mobileMenu.style.display = 'none';
+      mobileMenu.setAttribute('aria-hidden', 'true');
+    }
+    openMenuBtn.addEventListener('click', showMenu);
+    closeMenuBtn.addEventListener('click', hideMenu);
+
+    // Filtros (demo)
+    function aplicarFiltros(){
+      const cat = document.getElementById('categoria').value;
+      const max = parseInt(document.getElementById('precio').value,10);
+      const q = document.getElementById('buscar').value.toLowerCase();
+      lista.querySelectorAll('.product').forEach(p=>{
+        const c = p.dataset.categoria;
+        const precio = parseInt(p.dataset.precio,10);
+        const nombre = p.dataset.nombre.toLowerCase();
+        const visible = (cat === 'Todo' || c === cat) && precio <= max && nombre.includes(q);
+        p.style.display = visible ? '' : 'none';
+      });
+    }
+    function limpiarFiltros(){
+      document.getElementById('categoria').value = 'Todo';
+      document.getElementById('talla').value = 'M';
+      document.getElementById('precio').value = 250000;
+      document.getElementById('precioOut').textContent = '250.000';
+      document.getElementById('buscar').value = '';
+      aplicarFiltros();
+    }
+
+    // Carrito (toast + acumulador)
+    const carrito = [];
+
+    function agregarCarrito(nombre, color, talla, cantidad){
+      // normalizar cantidad
+      cantidad = Number(cantidad) || 1;
+      // agregar al array (demo)
+      carrito.push({ nombre, color, talla, cantidad });
+
+      // mostrar toast
+      const tallaText = (talla && talla !== '-') ? ` • ${talla}` : '';
+      const colorText = (color && color !== '-') ? ` • ${color}` : '';
+      toast.textContent = `${nombre}${colorText}${tallaText} • x${cantidad} añadido al carrito ✅`;
+      toast.style.display = 'block';
+      setTimeout(()=>{ toast.style.display = 'none'; }, 1800);
+    }
+
+    cartBtn.addEventListener('click', ()=> {
+      if (carrito.length === 0) {
+        alert('Tu carrito está vacío.');
+        return;
+      }
+      let resumen = carrito.map((i, idx) => `${idx+1}. ${i.nombre} • ${i.color} • ${i.talla} • x${i.cantidad}`).join('\n');
+      alert('Carrito de compras (demo):\n\n' + resumen);
+    });
+
+    // Inicializar (aplicar filtros por defecto)
+    document.addEventListener('DOMContentLoaded', ()=> {
+      aplicarFiltros();
+    });
+
+    // Validación del formulario de compra
+    const form = document.getElementById("compraForm");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); // Evita envío automático
+
+      let errores = [];
+
+      // Validaciones personalizadas
+      if (form.nombre.value.trim().length < 3) {
+        errores.push("El nombre debe tener al menos 3 caracteres.");
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(form.email.value.trim())) {
+        errores.push("El correo electrónico no es válido.");
+      }
+
+      if (form.telefono.value.trim() && !/^[0-9\s]{7,15}$/.test(form.telefono.value.trim())) {
+        errores.push("El teléfono debe contener solo números y tener entre 7 y 15 dígitos.");
+      }
+
+      if (form.direccion.value.trim().length < 5) {
+        errores.push("La dirección debe ser más detallada.");
+      }
+
+      if (form.ciudad.value.trim().length < 2) {
+        errores.push("La ciudad no es válida.");
+      }
+
+      if (form.metodo.value === "") {
+        errores.push("Debes seleccionar un método de pago.");
+      }
+
+      if (errores.length > 0) {
+        alert("❌ Se encontraron errores:\n\n" + errores.join("\n"));
+      } else {
+        alert("✅ Formulario enviado correctamente. ¡Gracias por tu compra!");
+        form.reset();
+      }
+    });
+  </script>
+
+  <!-- CSS extra -->
+  <style>
+    /* Hace el formulario 3 veces más ancho */
+    .form-ancho-triple {
+      max-width: 1300px;  /* ancho más grande */
+      width: 100%;
+      margin: auto;
+    }
+
+    .form-ancho-triple input,
+    .form-ancho-triple select {
+      font-size: 16px;
+      padding: 14px;
+    }
+  </style>
+</body>
+</html>
